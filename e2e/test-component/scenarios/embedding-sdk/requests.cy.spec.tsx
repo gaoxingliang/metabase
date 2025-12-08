@@ -40,6 +40,14 @@ describe("scenarios > embedding-sdk > requests", () => {
     it("properly performs session token refresh request when multiple data requests are triggered at the same time", () => {
       cy.intercept("POST", "/api/dataset").as("dataset");
 
+      const sessionIds: string[] = [];
+
+      cy.intercept("GET", "/auth/sso?jwt=**", (req) => {
+        req.continue((res) => {
+          sessionIds.push(res.body.id);
+        });
+      }).as("jwtToSession");
+
       const expiredInSeconds = 60;
       cy.clock(Date.now());
 
@@ -65,12 +73,18 @@ describe("scenarios > embedding-sdk > requests", () => {
         cy.findByRole("dialog").contains(/^ID$/).click();
         cy.findByRole("dialog").findByTestId("badge-remove-button").click();
 
-        // The requests should be done after we refresh the token, so where we should have 0
-        cy.get("@dataset.all").should("have.length", 0);
-
-        cy.wait("@jwtProvider");
+        cy.wait("@jwtToSession");
         // We ensure that both `dataset` requests are made after the token refresh request
         cy.get("@dataset.all").should("have.length", 2);
+
+        // check that the new dataset requests have been sent with the new session id
+        // any because Cypress typings don't know about the interception shape
+        // more on that here: https://github.com/cypress-io/cypress/issues/24823
+        cy.get("@dataset.all").each((interception: any) => {
+          expect(interception.request.headers["x-metabase-session"]).to.equal(
+            sessionIds[sessionIds.length - 1],
+          );
+        });
       });
     });
   });
