@@ -1,1 +1,2 @@
-export { SegmentEditorPage } from "./SegmentEditorPage";
+export { SegmentEditorContent } from "./SegmentEditorPage";
+export type { RenderHeaderProps, SegmentFormData } from "./SegmentEditorPage";

@@ -4,7 +4,8 @@ import { renderWithProviders, screen } from "__support__/ui";
 import type { Segment, Table } from "metabase-types/api";
 import { createMockSegment, createMockTable } from "metabase-types/api/mocks";
 
-import { SegmentEditorPage } from "./SegmentEditorPage";
+import type { RenderHeaderProps } from "./SegmentEditorPage";
+import { SegmentEditorContent } from "./SegmentEditorPage";
 
 const mockRoute = {
   path: "/",
@@ -15,7 +16,6 @@ type SetupOpts = {
   table?: Table;
   isSaving?: boolean;
   isRemoving?: boolean;
-  onRemove?: () => void;
 };
 
 function setup({
@@ -28,25 +28,30 @@ function setup({
   }),
   isSaving = false,
   isRemoving = false,
-  onRemove,
 }: SetupOpts = {}) {
   const onSave = jest.fn();
   const onCancel = jest.fn();
-  const onRemoveFn = onRemove ?? jest.fn();
+
+  const renderHeader = ({ previewUrl }: RenderHeaderProps) => (
+    <div data-testid="test-header">
+      <span>Test Header</span>
+      {previewUrl && <span data-testid="preview-url">{previewUrl}</span>}
+    </div>
+  );
 
   renderWithProviders(
     <Route
       path="/"
       component={() => (
-        <SegmentEditorPage
+        <SegmentEditorContent
           segment={segment}
           table={table}
           route={mockRoute as any}
           isSaving={isSaving}
           isRemoving={isRemoving}
+          renderHeader={renderHeader}
           onSave={onSave}
           onCancel={onCancel}
-          onRemove={segment ? onRemoveFn : undefined}
           testId="segment-editor"
         />
       )}
@@ -54,45 +59,33 @@ function setup({
     { withRouter: true },
   );
 
-  return { onSave, onCancel, onRemove: onRemoveFn };
+  return { onSave, onCancel };
 }
 
-describe("SegmentEditorPage", () => {
-  it("renders new segment form with name placeholder, description, back link, and no menu", () => {
+describe("SegmentEditorContent", () => {
+  it("renders header from renderHeader prop", () => {
     setup({ segment: undefined });
 
-    expect(screen.getByPlaceholderText("New segment")).toBeInTheDocument();
+    expect(screen.getByTestId("test-header")).toBeInTheDocument();
+    expect(screen.getByText("Test Header")).toBeInTheDocument();
+  });
+
+  it("renders description field", () => {
+    setup({ segment: undefined });
+
     expect(
       screen.getByPlaceholderText("Give it a description"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Orders segments")).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: /segment actions/i }),
-    ).not.toBeInTheDocument();
   });
 
-  it("renders existing segment with name, description, and more menu", () => {
+  it("renders existing segment with prefilled description", () => {
     const segment = createMockSegment({
       id: 1,
       name: "High Value",
       description: "Premium customers",
     });
-    setup({ segment, onRemove: jest.fn() });
+    setup({ segment });
 
-    expect(screen.getByDisplayValue("High Value")).toBeInTheDocument();
     expect(screen.getByDisplayValue("Premium customers")).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /segment actions/i }),
-    ).toBeInTheDocument();
-  });
-
-  it("links back to segments tab with correct URL", () => {
-    setup({ segment: undefined });
-
-    const backLink = screen.getByText("Orders segments").closest("a");
-    expect(backLink).toHaveAttribute(
-      "href",
-      "/data-studio/data/database/1/schema/1:PUBLIC/table/42/segments",
-    );
   });
 });

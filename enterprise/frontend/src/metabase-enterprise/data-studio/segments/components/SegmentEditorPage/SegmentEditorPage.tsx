@@ -1,59 +1,56 @@
+import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import type { Route } from "react-router";
-import { Link } from "react-router";
 import { t } from "ttag";
 
-import EditableText from "metabase/common/components/EditableText";
 import { LeaveRouteConfirmModal } from "metabase/common/components/LeaveConfirmModal";
 import { useSelector } from "metabase/lib/redux";
 import * as Urls from "metabase/lib/urls";
 import { SegmentEditorV2 } from "metabase/querying/segments";
 import { getMetadata } from "metabase/selectors/metadata";
-import {
-  Anchor,
-  Button,
-  FixedSizeIcon,
-  Group,
-  Stack,
-  Textarea,
-} from "metabase/ui";
+import { Flex, Stack, Textarea } from "metabase/ui";
 import * as Lib from "metabase-lib";
 import type { DatasetQuery, Segment, Table } from "metabase-types/api";
 
-import { SegmentMoreMenu } from "./SegmentMoreMenu";
-import { SegmentPreview } from "./SegmentPreview";
-
-const SEGMENT_NAME_MAX_LENGTH = 254;
-
-type SegmentFormData = {
+export type SegmentFormData = {
   name: string;
   description: string;
   definition: DatasetQuery;
 };
 
-type SegmentEditorPageProps = {
+export type RenderHeaderProps = {
+  previewUrl: string | undefined;
+  onNameChange: (name: string) => void;
+  isDirty: boolean;
+  isValid: boolean;
+  isSaving: boolean;
+  onSave: () => void;
+  onCancel: () => void;
+};
+
+type SegmentEditorContentProps = {
   segment?: Segment;
   table: Table;
   route: Route;
   isSaving: boolean;
   isRemoving?: boolean;
+  renderHeader: (props: RenderHeaderProps) => ReactNode;
   onSave: (data: SegmentFormData) => void;
   onCancel?: () => void;
-  onRemove?: () => void;
   testId?: string;
 };
 
-export function SegmentEditorPage({
+export function SegmentEditorContent({
   segment,
   table,
   route,
   isSaving,
   isRemoving,
+  renderHeader,
   onSave,
   onCancel,
-  onRemove,
   testId,
-}: SegmentEditorPageProps) {
+}: SegmentEditorContentProps) {
   const metadata = useSelector(getMetadata);
 
   const [name, setName] = useState("");
@@ -109,12 +106,16 @@ export function SegmentEditorPage({
     );
   }, [segment, name, description, datasetQuery, filters]);
 
-  const isNew = !segment;
   const hasName = name.trim().length > 0;
   const hasFilters = filters.length > 0;
   const isValid = hasName && hasFilters;
-  const showButtons = isNew || isDirty;
-  const canSave = showButtons && isValid && !isSaving;
+
+  const previewUrl = useMemo(() => {
+    if (!datasetQuery || !hasFilters) {
+      return undefined;
+    }
+    return Urls.newQuestion({ dataset_query: datasetQuery });
+  }, [datasetQuery, hasFilters]);
 
   const handleChangeQuery = (newQuery: Lib.Query) => {
     setDatasetQuery(Lib.toJsQuery(newQuery));
@@ -140,76 +141,38 @@ export function SegmentEditorPage({
     onCancel?.();
   };
 
-  const backUrl = Urls.dataStudioData({
-    databaseId: table.db_id,
-    schemaName: table.schema,
-    tableId: table.id,
-    tab: "segments",
-  });
-
   return (
     <>
-      <Stack
+      <Flex
+        direction="column"
         pos="relative"
         w="100%"
         h="100%"
         bg="bg-white"
-        px="xl"
-        py="lg"
-        gap="lg"
         data-testid={testId}
       >
-        <Stack gap="sm" align="flex-start">
-          <Anchor component={Link} to={backUrl} c="text-medium" fz="sm">
-            <Group gap="xs">
-              <FixedSizeIcon name="chevronleft" size={12} />
-              {t`${table.display_name} segments`}
-            </Group>
-          </Anchor>
-          <Group gap="xs" align="center">
-            <EditableText
-              initialValue={name}
-              placeholder={t`New segment`}
-              maxLength={SEGMENT_NAME_MAX_LENGTH}
-              p={0}
-              fw="bold"
-              fz="h3"
-              lh="h3"
-              onContentChange={setName}
-            />
-            {segment && onRemove && <SegmentMoreMenu onRemove={onRemove} />}
-          </Group>
-        </Stack>
-        <Stack flex={1} gap="lg">
+        {renderHeader({
+          previewUrl,
+          onNameChange: setName,
+          isDirty,
+          isValid,
+          isSaving,
+          onSave: handleSave,
+          onCancel: handleCancel,
+        })}
+        <Stack flex={1} gap="lg" px="xl" py="lg" style={{ overflow: "auto" }}>
           {query && (
             <SegmentEditorV2 query={query} onChange={handleChangeQuery} />
           )}
-          <Group gap="lg" align="flex-start">
-            <Textarea
-              label={t`Description`}
-              placeholder={t`Give it a description`}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              maw={400}
-              flex={1}
-            />
-            {query && hasFilters && <SegmentPreview query={query} />}
-          </Group>
-          {showButtons && (
-            <Group>
-              <Button onClick={handleCancel}>{t`Cancel`}</Button>
-              <Button
-                variant="filled"
-                disabled={!canSave}
-                loading={isSaving}
-                onClick={handleSave}
-              >
-                {t`Save`}
-              </Button>
-            </Group>
-          )}
+          <Textarea
+            label={t`Description`}
+            placeholder={t`Give it a description`}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maw={400}
+          />
         </Stack>
-      </Stack>
+      </Flex>
       <LeaveRouteConfirmModal
         key={segment?.id}
         route={route}
