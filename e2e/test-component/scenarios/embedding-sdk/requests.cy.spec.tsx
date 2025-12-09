@@ -87,6 +87,7 @@ describe("scenarios > embedding-sdk > requests", () => {
         cy.tick(1000 * (expiredInSeconds + 5));
 
         cy.findByRole("dialog").contains(/^ID$/).click();
+        cy.findByText("Doing science...").should("exist");
         cy.findByRole("dialog").findByTestId("badge-remove-button").click();
 
         cy.get("@dataset.all").should("have.length", 0);
