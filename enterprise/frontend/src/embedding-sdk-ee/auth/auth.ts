@@ -49,6 +49,8 @@ PLUGIN_EMBEDDING_SDK_AUTH.initAuth = async (
   }: MetabaseAuthConfig & { isLocalHost?: boolean },
   { dispatch }: { dispatch: SdkDispatch },
 ) => {
+  console.log("Initializing embedding SDK authentication...");
+
   // remove any stale tokens that might be there from a previous session=
   samlTokenStorage.remove();
 
@@ -60,7 +62,9 @@ PLUGIN_EMBEDDING_SDK_AUTH.initAuth = async (
   if (isValidApiKeyConfig) {
     // API key setup
     api.apiKey = apiKey;
+    console.log("Using API key for embedding SDK.");
   } else if (EMBEDDING_SDK_IFRAME_EMBEDDING_CONFIG.useExistingUserSession) {
+    console.log("Using existing user session for embedding SDK.");
     // Use existing user session. Do nothing.
   } else if (isValidInstanceUrl) {
     // SSO setup
@@ -162,6 +166,8 @@ export const getOrRefreshSession = createAsyncThunk(
     >,
     { dispatch, getState },
   ) => {
+    console.log("Getting or refreshing session token...");
+
     // necessary to ensure that we don't use a popup every time the user
     // refreshes the page
     const storedAuthToken = samlTokenStorage.get();

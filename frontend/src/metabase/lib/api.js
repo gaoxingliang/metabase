@@ -392,6 +392,10 @@ export class Api extends EventEmitter {
     const handlers = [];
 
     if (isEmbeddingSdk()) {
+      // eslint-disable-next-line no-console
+      console.log(
+        "Api Request Manipulation Middleware: applying Embedding SDK handlers",
+      );
       handlers.push(
         ...[
           PLUGIN_EMBEDDING_SDK.onBeforeRequestHandlers
