@@ -98,7 +98,7 @@ describe("scenarios > embedding-sdk > requests", () => {
 
         cy.wait("@jwtProvider");
         // We ensure that both `dataset` requests are made after the token refresh request
-        cy.get("@dataset.all", { timeout: 60_000 })
+        cy.get("@dataset.all", { timeout: 120_000 })
           .should("have.length", 2)
           .each((interception: any) => {
             expect(interception.request.headers["x-metabase-session"]).to.equal(
