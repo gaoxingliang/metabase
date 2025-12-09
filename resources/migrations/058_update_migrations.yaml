@@ -992,7 +992,7 @@ databaseChangeLog:
                   type: char(21)
                   remarks: Random NanoID tag for entity
                   constraints:
-                    nullable: false
+                    nullable: true
               - column:
                   name: name
                   type: varchar(255)
