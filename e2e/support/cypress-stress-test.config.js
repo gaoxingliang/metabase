@@ -19,7 +19,23 @@ const stressTestConfig = {
   },
 };
 
+const stressTestComponentConfig = {
+  ...embeddingSdkComponentTestConfig,
+  retries: 0,
+  setupNodeEvents(on, config) {
+    // Call the original setupNodeEvents
+    embeddingSdkComponentTestConfig.setupNodeEvents(on, config);
+
+    // Add console log printing for stress tests
+    installLogsPrinter(on, {
+      printLogsToConsole: "always",
+    });
+
+    return config;
+  },
+};
+
 module.exports = defineConfig({
   e2e: stressTestConfig,
-  component: { ...embeddingSdkComponentTestConfig, retries: 0 },
+  component: stressTestComponentConfig,
 });
