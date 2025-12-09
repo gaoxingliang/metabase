@@ -1152,6 +1152,9 @@ databaseChangeLog:
                     referencedColumnNames: id
                     foreignKeyName: fk_metabot_message_use_case_id
       rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: metabot_message
+            constraintName: fk_metabot_message_use_case_id
         - dropColumn:
             tableName: metabot_message
             columnName: use_case_id
