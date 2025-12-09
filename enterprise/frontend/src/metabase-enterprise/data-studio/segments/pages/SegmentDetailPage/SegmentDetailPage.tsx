@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { Route } from "react-router";
 import { t } from "ttag";
 
@@ -27,17 +27,16 @@ export function SegmentDetailPage({ route }: SegmentDetailPageProps) {
 
   const [description, setDescription] = useState(segment.description ?? "");
   const [definition, setDefinition] = useState(segment.definition);
-
-  const savedSegment = useRef(segment);
+  const [savedSegment, setSavedSegment] = useState(segment);
 
   const { query, filters } = useSegmentQuery(definition, metadata);
 
-  const isDirty = useMemo(() => {
-    return (
-      description !== (savedSegment.current.description ?? "") ||
-      !Lib.areLegacyQueriesEqual(definition, savedSegment.current.definition)
-    );
-  }, [description, definition]);
+  const isDirty = useMemo(
+    () =>
+      description !== (savedSegment.description ?? "") ||
+      !Lib.areLegacyQueriesEqual(definition, savedSegment.definition),
+    [description, definition, savedSegment],
+  );
 
   const isValid = filters.length > 0;
   const previewUrl = filters.length > 0 ? getPreviewUrl(definition) : undefined;
@@ -63,7 +62,7 @@ export function SegmentDetailPage({ route }: SegmentDetailPageProps) {
     if (error) {
       sendErrorToast(t`Failed to update segment`);
     } else {
-      savedSegment.current = { ...segment, description, definition };
+      setSavedSegment({ ...segment, description, definition });
       sendSuccessToast(t`Segment updated`);
     }
   }, [
@@ -77,9 +76,9 @@ export function SegmentDetailPage({ route }: SegmentDetailPageProps) {
   ]);
 
   const handleReset = useCallback(() => {
-    setDescription(savedSegment.current.description ?? "");
-    setDefinition(savedSegment.current.definition);
-  }, []);
+    setDescription(savedSegment.description ?? "");
+    setDefinition(savedSegment.definition);
+  }, [savedSegment]);
 
   return (
     <Flex
