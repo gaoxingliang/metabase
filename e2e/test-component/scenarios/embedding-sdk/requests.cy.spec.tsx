@@ -95,7 +95,6 @@ describe("scenarios > embedding-sdk > requests", () => {
         cy.then(() => deferreds[1].resolve());
 
         cy.findByText("Product ID").should("be.visible");
-        cy.wait(1000);
 
         cy.wait("@jwtProvider");
         // We ensure that both `dataset` requests are made after the token refresh request
