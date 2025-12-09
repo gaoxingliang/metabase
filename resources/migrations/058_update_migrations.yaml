@@ -1134,6 +1134,43 @@ databaseChangeLog:
               DELETE FROM metabot_use_case
               WHERE metabot_id = (SELECT id FROM metabot WHERE entity_id = 'embeddedmetabotmetabo');
 
+  - changeSet:
+      id: v58.2025-12-09T21:07:00
+      author: noahmoss
+      comment: Add use_case_id column to metabot_message
+      changes:
+        - addColumn:
+            tableName: metabot_message
+            columns:
+              - column:
+                  name: use_case_id
+                  type: int
+                  remarks: Reference to the use case this message belongs to
+                  constraints:
+                    nullable: true
+                    referencedTableName: metabot_use_case
+                    referencedColumnNames: id
+                    foreignKeyName: fk_metabot_message_use_case_id
+      rollback:
+        - dropColumn:
+            tableName: metabot_message
+            columnName: use_case_id
+
+  - changeSet:
+      id: v58.2025-12-09T21:08:00
+      author: noahmoss
+      comment: Make profile_id nullable on metabot_message
+      changes:
+        - dropNotNullConstraint:
+            tableName: metabot_message
+            columnName: profile_id
+            columnDataType: ${text.type}
+      rollback:
+        - addNotNullConstraint:
+            tableName: metabot_message
+            columnName: profile_id
+            columnDataType: ${text.type}
+
 # >>>>>>>>>> DO NOT ADD NEW MIGRATIONS BELOW THIS LINE! ADD THEM ABOVE <<<<<<<<<<
 
 ########################################################################################################################
