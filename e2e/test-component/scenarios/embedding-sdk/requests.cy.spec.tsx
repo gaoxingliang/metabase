@@ -16,6 +16,7 @@ import {
   signInAsAdminAndEnableEmbeddingSdk,
 } from "e2e/support/helpers/embedding-sdk-testing";
 import { mockAuthProviderAndJwtSignIn } from "e2e/support/helpers/embedding-sdk-testing/embedding-sdk-helpers";
+import { defer } from "metabase/lib/promise";
 
 describe("scenarios > embedding-sdk > requests", () => {
   describe("cache preflight requests", () => {
@@ -37,6 +38,14 @@ describe("scenarios > embedding-sdk > requests", () => {
       });
     });
 
+    beforeEach(() => {
+      cy.clock(Date.now());
+    });
+
+    afterEach(() => {
+      cy.clock().then((clock) => clock.restore());
+    });
+
     it("properly performs session token refresh request when multiple data requests are triggered at the same time", () => {
       cy.intercept("POST", "/api/dataset").as("dataset");
 
@@ -48,11 +57,16 @@ describe("scenarios > embedding-sdk > requests", () => {
         });
       }).as("jwtToSession");
 
-      const expiredInSeconds = 60;
-      cy.clock(Date.now());
+      const expiredInSeconds = 600;
+
+      const deferreds = [defer(), defer()];
+      let index = 0;
 
       cy.then(() => getSignedJwtForUser({ expiredInSeconds })).then((jwt) => {
-        mockAuthProviderAndJwtSignIn(USERS.admin, { jwt });
+        mockAuthProviderAndJwtSignIn(USERS.admin, {
+          jwt,
+          waitForPromise: () => deferreds[index++].promise,
+        });
       });
 
       cy.mount(
@@ -61,8 +75,10 @@ describe("scenarios > embedding-sdk > requests", () => {
         </MetabaseProvider>,
       );
 
+      cy.then(() => deferreds[0].resolve());
+
       getSdkRoot().within(() => {
-        cy.findByText("Orders").should("exist");
+        cy.findByText("Orders", { timeout: 60_000 }).should("exist");
 
         cy.findByText("Group").click();
 
@@ -73,18 +89,19 @@ describe("scenarios > embedding-sdk > requests", () => {
         cy.findByRole("dialog").contains(/^ID$/).click();
         cy.findByRole("dialog").findByTestId("badge-remove-button").click();
 
-        cy.wait("@jwtToSession");
-        // We ensure that both `dataset` requests are made after the token refresh request
-        cy.get("@dataset.all").should("have.length", 2);
+        cy.get("@dataset.all").should("have.length", 0);
 
-        // check that the new dataset requests have been sent with the new session id
-        // any because Cypress typings don't know about the interception shape
-        // more on that here: https://github.com/cypress-io/cypress/issues/24823
-        cy.get("@dataset.all").each((interception: any) => {
-          expect(interception.request.headers["x-metabase-session"]).to.equal(
-            sessionIds[sessionIds.length - 1],
-          );
-        });
+        cy.then(() => deferreds[1].resolve());
+
+        cy.wait("@jwtProvider");
+        // We ensure that both `dataset` requests are made after the token refresh request
+        cy.get("@dataset.all")
+          .should("have.length", 2)
+          .each((interception: any) => {
+            expect(interception.request.headers["x-metabase-session"]).to.equal(
+              sessionIds[sessionIds.length - 1],
+            );
+          });
       });
     });
   });
