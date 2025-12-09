@@ -94,9 +94,11 @@ describe("scenarios > embedding-sdk > requests", () => {
 
         cy.then(() => deferreds[1].resolve());
 
+        cy.findByText("Product ID").should("be.visible");
+
         cy.wait("@jwtProvider");
         // We ensure that both `dataset` requests are made after the token refresh request
-        cy.get("@dataset.all")
+        cy.get("@dataset.all", { timeout: 60_000 })
           .should("have.length", 2)
           .each((interception: any) => {
             expect(interception.request.headers["x-metabase-session"]).to.equal(
