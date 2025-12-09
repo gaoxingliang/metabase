@@ -8,9 +8,10 @@ import {
   PaneHeader,
   PaneHeaderInput,
 } from "metabase-enterprise/data-studio/common/components/PaneHeader";
-import type { Segment, TableId } from "metabase-types/api";
+import type { SegmentTabUrls } from "metabase-enterprise/data-studio/segments/layouts/SegmentLayout";
+import type { Segment } from "metabase-types/api";
 
-import { SegmentMoreMenu } from "../SegmentEditorPage/SegmentMoreMenu";
+import { SegmentMoreMenu } from "../SegmentMoreMenu";
 
 import { SegmentTabs } from "./SegmentTabs";
 
@@ -18,7 +19,7 @@ const SEGMENT_NAME_MAX_LENGTH = 254;
 
 type SegmentHeaderProps = {
   segment: Segment;
-  tableId?: TableId;
+  tabUrls: SegmentTabUrls;
   previewUrl?: string;
   onRemove: () => void;
   onNameChange?: (name: string) => void;
@@ -28,7 +29,7 @@ type SegmentHeaderProps = {
 
 export function SegmentHeader({
   segment,
-  tableId,
+  tabUrls,
   previewUrl,
   onRemove,
   onNameChange,
@@ -45,7 +46,7 @@ export function SegmentHeader({
         }
         icon="segment"
         menu={<SegmentMoreMenu previewUrl={previewUrl} onRemove={onRemove} />}
-        tabs={<SegmentTabs segment={segment} tableId={tableId} />}
+        tabs={<SegmentTabs urls={tabUrls} />}
         actions={actions}
       />
     </Stack>

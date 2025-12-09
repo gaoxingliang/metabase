@@ -1,1 +1,4 @@
-export { SegmentBreadcrumbs } from "./SegmentBreadcrumbs";
+export {
+  DataModelSegmentBreadcrumbs,
+  PublishedTableSegmentBreadcrumbs,
+} from "./SegmentBreadcrumbs";

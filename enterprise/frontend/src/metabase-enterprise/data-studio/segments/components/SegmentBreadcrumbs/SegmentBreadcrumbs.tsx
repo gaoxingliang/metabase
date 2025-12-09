@@ -18,32 +18,12 @@ import S from "./SegmentBreadcrumbs.module.css";
 type SegmentBreadcrumbsProps = {
   table: Table;
   segment?: Segment;
-  isPublishedTable: boolean;
 };
 
-export function SegmentBreadcrumbs({
+export function PublishedTableSegmentBreadcrumbs({
   table,
   segment,
-  isPublishedTable,
 }: SegmentBreadcrumbsProps) {
-  if (isPublishedTable) {
-    return (
-      <PublishedTableBreadcrumbs table={table} segmentName={segment?.name} />
-    );
-  }
-
-  return <DataModelBreadcrumbs table={table} segmentName={segment?.name} />;
-}
-
-type PublishedTableBreadcrumbsProps = {
-  table: Table;
-  segmentName?: string;
-};
-
-function PublishedTableBreadcrumbs({
-  table,
-  segmentName,
-}: PublishedTableBreadcrumbsProps) {
   const { data: collection } = useGetCollectionQuery(
     table.collection_id != null ? { id: table.collection_id } : skipToken,
   );
@@ -77,21 +57,16 @@ function PublishedTableBreadcrumbs({
 
       <Separator />
       <BreadcrumbText>
-        <Ellipsified>{segmentName ?? t`New segment`}</Ellipsified>
+        <Ellipsified>{segment?.name ?? t`New segment`}</Ellipsified>
       </BreadcrumbText>
     </Group>
   );
 }
 
-type DataModelBreadcrumbsProps = {
-  table: Table;
-  segmentName?: string;
-};
-
-function DataModelBreadcrumbs({
+export function DataModelSegmentBreadcrumbs({
   table,
-  segmentName,
-}: DataModelBreadcrumbsProps) {
+  segment,
+}: SegmentBreadcrumbsProps) {
   const { data: schemas } = useListDatabaseSchemasQuery(
     table.db_id ? { id: table.db_id } : skipToken,
   );
@@ -133,7 +108,7 @@ function DataModelBreadcrumbs({
 
       <Separator />
       <BreadcrumbText>
-        <Ellipsified>{segmentName ?? t`New segment`}</Ellipsified>
+        <Ellipsified>{segment?.name ?? t`New segment`}</Ellipsified>
       </BreadcrumbText>
     </Group>
   );
