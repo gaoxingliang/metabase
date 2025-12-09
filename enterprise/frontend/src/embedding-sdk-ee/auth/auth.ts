@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 // This file contains plugins that are needed to make the sdk bundle work.
 
 import type { AsyncThunkAction } from "@reduxjs/toolkit";
@@ -72,6 +73,12 @@ PLUGIN_EMBEDDING_SDK_AUTH.initAuth = async (
           }),
         ).unwrap();
         if (session?.id) {
+          console.log(
+            "Setting session token in API (expires at ",
+            new Date(session.exp! * 1000).toISOString(),
+            ")",
+            session,
+          );
           api.sessionToken = session.id;
         }
       };
@@ -169,15 +176,30 @@ export const getOrRefreshSession = createAsyncThunk(
     const shouldRefreshToken =
       !session ||
       (typeof session?.exp === "number" && session.exp * 1000 < Date.now());
+
+    console.log(
+      shouldRefreshToken
+        ? "Session token is missing or expired, refreshing..."
+        : "Session token is valid, reusing existing token.",
+      {
+        sessionExpiration: session?.exp
+          ? new Date(session.exp * 1000).toISOString()
+          : null,
+        now: new Date().toISOString(),
+      },
+    );
+
     if (!shouldRefreshToken) {
       return session;
     }
 
     if (refreshTokenPromise) {
+      console.log("Awaiting existing refresh token promise...");
       return refreshTokenPromise.unwrap();
     }
 
     refreshTokenPromise = dispatch(refreshTokenAsync(authConfig));
+    console.log("Creating new refresh token promise...", refreshTokenPromise);
     refreshTokenPromise.finally(() => {
       refreshTokenPromise = null;
     });
