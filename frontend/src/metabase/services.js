@@ -146,6 +146,9 @@ export async function runQuestionQuery(
 
   const datasetQueries = [question.datasetQuery()];
 
+  // eslint-disable-next-line no-console
+  console.log("runQuestionQuery - datasetQueries:", datasetQueries);
+
   return Promise.all(datasetQueries.map(getDatasetQueryResult));
 }
 
