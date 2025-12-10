@@ -138,7 +138,11 @@ export async function runQuestionQuery(
       datasetQueryWithParameters,
       cancelDeferred
         ? {
-            cancelled: cancelDeferred.promise,
+            cancelled: cancelDeferred.promise.then(() => {
+              // eslint-disable-next-line no-console
+              console.log("Dataset query HTTP request cancelled");
+              throw new Error("Query cancelled");
+            }),
           }
         : {},
     );

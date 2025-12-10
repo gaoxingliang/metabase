@@ -57,7 +57,7 @@ describe("scenarios > embedding-sdk > requests", () => {
         });
       }).as("jwtToSession");
 
-      const expiredInSeconds = 600;
+      const expiredInSeconds = 60;
 
       const deferreds = [defer(), defer()];
       let index = 0;

@@ -266,6 +266,8 @@ export const cancelQuery = () => (dispatch: Dispatch, getState: GetState) => {
   if (isRunning) {
     const { cancelQueryDeferred } = getState().qb;
     if (cancelQueryDeferred) {
+      // eslint-disable-next-line no-console
+      console.log("Dataset query cancelled by user");
       cancelQueryDeferred.resolve();
     }
     dispatch(setDocumentTitle(""));
