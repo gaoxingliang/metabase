@@ -9,21 +9,27 @@ import type {
   OmniPickerCollectionItem,
   OmniPickerFolderItem,
   OmniPickerItem,
-  OmniPickerPickableItem,
 } from "./types";
 
 export interface OmniPickerContextValue {
   path: OmniPickerFolderItem[];
   setPath: Dispatch<SetStateAction<OmniPickerFolderItem[]>>;
-  onChange: (value: OmniPickerPickableItem) => void;
+  onChange: (value: OmniPickerItem) => void;
   initialValue?: OmniPickerItem;
   isFolderItem: (item: OmniPickerItem | unknown) => item is OmniPickerFolderItem;
   isHiddenItem: (item: OmniPickerItem | unknown) => item is unknown;
   isDisabledItem: (item: OmniPickerItem | unknown) => item is OmniPickerItem;
-  models: OmniPickerPickableItem["model"][];
+  models: OmniPickerItem["model"][];
+  folderModels: OmniPickerItem["model"][];
   searchQuery?: string;
   libraryCollection?: OmniPickerCollectionItem;
 }
+
+export const defaultOmniPickerContext: Partial<OmniPickerContextValue> = {
+  isDisabledItem: (_item: OmniPickerItem | unknown): _item is OmniPickerFolderItem => false,
+  isHiddenItem: (_item: OmniPickerItem | unknown): _item is unknown => false,
+  folderModels: ["collection", "database", "schema"],
+};
 
 export const OmniPickerContext = createContext<
   OmniPickerContextValue | undefined
