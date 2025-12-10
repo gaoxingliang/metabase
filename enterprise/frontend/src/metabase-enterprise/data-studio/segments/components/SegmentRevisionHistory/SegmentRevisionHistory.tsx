@@ -30,25 +30,23 @@ export function SegmentRevisionHistory({
 
   if (!revisions || revisions.length === 0) {
     return (
-      <Center p="xl">
+      <Center h="100%">
         <Text c="text-medium">{t`No revision history available.`}</Text>
       </Center>
     );
   }
 
   return (
-    <Center p="xl">
-      <Stack maw={800} w="100%">
-        <Timeline bulletSize={32} lineWidth={2}>
-          {revisions.map((revision) => (
-            <SegmentRevisionItem
-              key={revision.id}
-              revision={revision}
-              tableId={segment.table_id}
-            />
-          ))}
-        </Timeline>
-      </Stack>
-    </Center>
+    <Stack p="xl" maw={720} mx="auto" w="100%">
+      <Timeline bulletSize={40} lineWidth={2}>
+        {revisions.map((revision) => (
+          <SegmentRevisionItem
+            key={revision.id}
+            revision={revision}
+            tableId={segment.table_id}
+          />
+        ))}
+      </Timeline>
+    </Stack>
   );
 }

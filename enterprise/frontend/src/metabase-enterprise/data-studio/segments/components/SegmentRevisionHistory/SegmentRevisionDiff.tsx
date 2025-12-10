@@ -3,11 +3,13 @@ import { t } from "ttag";
 
 import { QueryDefinition } from "metabase/admin/datamodel/components/QueryDefinition";
 import { Box, Flex, Icon, Text } from "metabase/ui";
-import type { TableId } from "metabase-types/api";
+import type { DatasetQuery, TableId } from "metabase-types/api";
+
+import S from "./SegmentRevisionHistory.module.css";
 
 type DiffValue = {
-  before?: string | Record<string, unknown>;
-  after?: string | Record<string, unknown>;
+  before?: unknown;
+  after?: unknown;
 };
 
 type SegmentRevisionDiffProps = {
@@ -29,10 +31,10 @@ export function SegmentRevisionDiff({
   const label = getPropertyLabel(property);
 
   return (
-    <Box p="sm" bg="bg-light" style={{ borderRadius: "var(--mb-radius-sm)" }}>
-      <Flex align="center" gap="xs" mb="xs">
+    <Box p="md" bg="bg-light" className={S.diffCard}>
+      <Flex align="center" gap="sm" mb="sm">
         <DiffIcon before={before} after={after} />
-        <Text size="xs" fw={600} c="text-medium" tt="uppercase">
+        <Text size="sm" fw={400} c="text-medium">
           {label}
         </Text>
       </Flex>
@@ -40,19 +42,13 @@ export function SegmentRevisionDiff({
       {property === "definition" ? (
         <DefinitionDiff before={before} after={after} tableId={tableId} />
       ) : (
-        <TextDiff before={before as string} after={after as string} />
+        <TextDiff before={before} after={after} />
       )}
     </Box>
   );
 }
 
-function DiffIcon({
-  before,
-  after,
-}: {
-  before: DiffValue["before"];
-  after: DiffValue["after"];
-}) {
+function DiffIcon({ before, after }: { before: unknown; after: unknown }) {
   if (before != null && after != null) {
     return <Icon name="pencil" size={12} c="text-medium" />;
   }
@@ -76,13 +72,16 @@ function getPropertyLabel(property: string): string {
 }
 
 type TextDiffProps = {
-  before?: string;
-  after?: string;
+  before: unknown;
+  after: unknown;
 };
 
 function TextDiff({ before, after }: TextDiffProps) {
-  if (before != null && after != null) {
-    const parts = diffWords(before, after);
+  const beforeStr = typeof before === "string" ? before : undefined;
+  const afterStr = typeof after === "string" ? after : undefined;
+
+  if (beforeStr != null && afterStr != null) {
+    const parts = diffWords(beforeStr, afterStr);
     return (
       <Text size="sm">
         {parts.map((part, index) => (
@@ -100,33 +99,37 @@ function TextDiff({ before, after }: TextDiffProps) {
     );
   }
 
-  if (before != null) {
+  if (beforeStr != null) {
     return (
       <Text size="sm" td="line-through" c="text-light">
-        {before}
+        {beforeStr}
       </Text>
     );
   }
 
   return (
     <Text size="sm" fw={600}>
-      {after}
+      {afterStr}
     </Text>
   );
 }
 
 type DefinitionDiffProps = {
-  before?: DiffValue["before"];
-  after?: DiffValue["after"];
+  before: unknown;
+  after: unknown;
   tableId: TableId;
 };
 
-function DefinitionDiff({ before, after, tableId }: DefinitionDiffProps) {
-  const definition = (after || before) as Record<string, unknown>;
+function isDatasetQuery(value: unknown): value is DatasetQuery {
+  return value != null && typeof value === "object";
+}
 
-  if (!definition) {
+function DefinitionDiff({ before, after, tableId }: DefinitionDiffProps) {
+  const definition = after ?? before;
+
+  if (!isDatasetQuery(definition)) {
     return null;
   }
 
-  return <QueryDefinition definition={definition as any} tableId={tableId} />;
+  return <QueryDefinition definition={definition} tableId={tableId} />;
 }

@@ -5,10 +5,11 @@ import { t } from "ttag";
 import UserAvatar from "metabase/common/components/UserAvatar";
 import { useSelector } from "metabase/lib/redux";
 import { getUserId } from "metabase/selectors/user";
-import { Flex, Stack, Text, Timeline } from "metabase/ui";
+import { Box, Flex, Stack, Text, Timeline } from "metabase/ui";
 import type { Revision, TableId } from "metabase-types/api";
 
 import { SegmentRevisionDiff } from "./SegmentRevisionDiff";
+import S from "./SegmentRevisionHistory.module.css";
 
 dayjs.extend(relativeTime);
 
@@ -33,35 +34,37 @@ export function SegmentRevisionItem({
   const diffKeys = getDiffKeys(revision);
 
   return (
-    <Timeline.Item bullet={<UserAvatar user={revision.user} />}>
-      <Stack gap="xs" ml="xs">
-        <Flex justify="space-between" align="flex-start" wrap="wrap" gap="xs">
-          <Text size="sm">
-            <Text span fw={600}>
+    <Timeline.Item bullet={<UserAvatar user={revision.user} size="md" />}>
+      <Stack gap="sm" ml="md">
+        <Flex justify="space-between" align="flex-start" gap="md">
+          <Stack gap={2}>
+            <Text fw={600} size="md">
               {userName}
-            </Text>{" "}
-            <Text span c="text-medium">
+            </Text>
+            <Text c="text-medium" size="sm">
               {action}
             </Text>
-          </Text>
-          <Text size="xs" c="text-light" title={formattedDate}>
+          </Stack>
+          <Text size="sm" c="text-light" title={formattedDate}>
             {timeAgo}
           </Text>
         </Flex>
 
         {revision.message && (
-          <Text size="sm" c="text-medium" fs="italic">
-            &ldquo;{revision.message}&rdquo;
-          </Text>
+          <Box pl="sm" className={S.messageAccent}>
+            <Text size="sm" c="text-medium">
+              {revision.message}
+            </Text>
+          </Box>
         )}
 
         {diffKeys.length > 0 && (
-          <Stack gap="xs" mt="xs">
+          <Stack gap="sm" mt="sm">
             {diffKeys.map((key) => (
               <SegmentRevisionDiff
                 key={key}
                 property={key}
-                diff={revision.diff?.[key as keyof typeof revision.diff]}
+                diff={getDiffForKey(revision.diff, key)}
                 tableId={tableId}
               />
             ))}
@@ -99,16 +102,31 @@ function getActionDescription(revision: Revision): string {
   return t`made changes`;
 }
 
+type RevisionDiff = Record<string, { before?: unknown; after?: unknown }>;
+
 function getDiffKeys(revision: Revision): string[] {
   if (!revision.diff) {
     return [];
   }
 
-  let keys = Object.keys(revision.diff);
+  const diff = revision.diff as unknown as RevisionDiff;
+  let keys = Object.keys(diff);
 
   if (revision.is_creation) {
     keys = keys.filter((k) => k !== "name" && k !== "description");
   }
 
   return keys;
+}
+
+function getDiffForKey(
+  diff: Revision["diff"],
+  key: string,
+): { before?: unknown; after?: unknown } | undefined {
+  if (!diff) {
+    return undefined;
+  }
+
+  const revisionDiff = diff as unknown as RevisionDiff;
+  return revisionDiff[key];
 }
