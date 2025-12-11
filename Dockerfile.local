@@ -1,0 +1,4 @@
+# docker tag: edwardg/metabase:v0.57.5.5-local
+FROM metabase/metabase:v0.57.5.5
+# copy the metabase-rebuild.jar
+COPY metabase-rebuild.jar /app/metabase.jar

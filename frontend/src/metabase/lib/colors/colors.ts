@@ -305,6 +305,10 @@ const getColorConfig = (settings: ColorSettings = {}) => ({
     light: baseColors.orionAlpha[60],
     dark: baseColors.orionAlpha[70],
   },
+  "bg-ocean-alpha-light": {
+    light: baseColors.oceanAlpha[5],
+    dark: baseColors.oceanAlpha[20],
+  },
   "bg-black": { light: baseColors.orion[80], dark: baseColors.orion[20] }, //should be background-primary-inverse
   "bg-dark": { light: baseColors.orion[40], dark: baseColors.orion[70] }, //should be background-tertiary-inverse
   "bg-darker": { light: baseColors.orion[70], dark: baseColors.orion[30] }, //should be background-secondary-inverse
@@ -610,6 +614,34 @@ const getColorConfig = (settings: ColorSettings = {}) => ({
     light: "#7172AD",
     dark: "#7172AD",
   },
+
+  /******* add 6 new colors for chart axis *******/
+  accent8: {
+    light: "#f98d4d",
+    dark: "#f98d4d",
+  },
+  accent9: {
+    light: "#6a41ec",
+    dark: "#6a41ec",
+  },
+  accent10: {
+    light: "#3fd0fb",
+    dark: "#3fd0fb",
+  },
+  accent11: {
+    light: "#f66531",
+    dark: "#f66531",
+  },
+  accent12: {
+    light: "#3ef7b9",
+    dark: "#3ef7b9",
+  },
+  accent13: {
+    light: "#074383",
+    dark: "#074383",
+  },
+  /******* add 6 new colors for chart axis *******/
+
   "bg-primary": {
     light: baseColors.white,
     dark: baseColors.orion[110],
@@ -664,6 +696,14 @@ export const getColors = (settings?: ColorSettings) =>
     ...settings,
   }) as Record<keyof typeof colorConfig, string>;
 
+export const getDarkColors = (settings?: ColorSettings) =>
+  ({
+    ...Object.fromEntries(
+      Object.entries(getColorConfig(settings)).map(([k, v]) => [k, v.dark]),
+    ),
+    ...settings,
+  }) as Record<keyof typeof colorConfig, string>;
+
 export const colors = getColors(whitelabelColors);
 
 export const mutateColors = (settings: ColorSettings) => {
@@ -681,3 +721,13 @@ export const staticVizOverrides = {
   "text-medium": baseColors.orion[60],
   "text-light": baseColors.orion[40],
 };
+
+// one-off colors for data layers which are not part of Metabase color palette
+//  we got a blessing from the design team to use these colors 😇
+export const dataLayerColors = {
+  copper: "#B87333",
+  bronze: "#CD7F32",
+  silver: "#C0C0C0",
+  gold: "#FFD700",
+  default: "#B87333",
+} as const;
