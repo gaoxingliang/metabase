@@ -54,7 +54,11 @@ const TEST_CUSTOM_DOMAINS =
     .map((domain) => domain.trim())
     .filter(Boolean) ?? [];
 
-const BABEL_LOADER = { loader: "babel-loader", options: BABEL_CONFIG };
+const BROWSER_TARGETS = ["chrome 70", "firefox 68", "edge 17", "safari 11"];
+const BABEL_LOADER = {
+  loader: "babel-loader",
+  options: { ...BABEL_CONFIG, targets: BROWSER_TARGETS.join(", ") },
+};
 
 const SWC_LOADER = {
   loader: "builtin:swc-loader",
@@ -79,8 +83,19 @@ const SWC_LOADER = {
     sourceMaps: true,
     minify: false, // produces same bundle size, but cuts 1s locally
     env: {
-      targets: ["defaults"],
+      targets: BROWSER_TARGETS,
+      mode: "entry",
+      coreJs: "3.33",
     },
+  },
+};
+
+const SWC_DEPENDENCY_LOADER = {
+  loader: "builtin:swc-loader",
+  options: {
+    jsc: { parser: { syntax: "ecmascript" } },
+    sourceMaps: true,
+    env: { targets: BROWSER_TARGETS },
   },
 };
 
@@ -111,14 +126,15 @@ const resolveEnterprisePathOrNoop = (path) =>
 const config = {
   mode: isDevMode ? "development" : "production",
   context: SRC_PATH,
+  target: ["web", "es2018"],
 
   // output a bundle for the app JS and a bundle for styles
   // eventually we should have multiple (single file) entry points for various pieces of the app to enable code splitting
   entry: {
-    "app-main": "./app-main.js",
-    "app-public": "./app-public.js",
-    "app-embed": "./app-embed.js",
-    "app-embed-sdk": "./app-embed-sdk.tsx",
+    "app-main": ["./lib/browser-polyfills.js", "./app-main.js"],
+    "app-public": ["./lib/browser-polyfills.js", "./app-public.js"],
+    "app-embed": ["./lib/browser-polyfills.js", "./app-embed.js"],
+    "app-embed-sdk": ["./lib/browser-polyfills.js", "./app-embed-sdk.tsx"],
     "vendor-styles": "./css/vendor.css",
     styles: "./css/index.module.css",
   },
@@ -154,6 +170,13 @@ const config = {
         exclude: /node_modules|cljs|css\/core\/fonts\.styled\.ts/,
         use: [SWC_LOADER],
         type: "javascript/auto",
+      },
+      {
+        // Dependencies and generated ClojureScript must target the same browser baseline.
+        test: /\.[cm]?js$/,
+        include: [/[\\/]node_modules[\\/]/, CLJS_SRC_PATH, CLJS_SRC_PATH_DEV],
+        exclude: /[\\/]node_modules[\\/]core-js[\\/]/,
+        use: [SWC_DEPENDENCY_LOADER],
       },
       {
         test: /\.(svg|png)$/,
@@ -333,7 +356,7 @@ const config = {
 };
 
 if (shouldEnableHotRefresh) {
-  config.target = "web";
+  config.target = ["web", "es2018"];
 
   if (!config.output || !config.plugins) {
     throw new Error("webpack config is missing configuration");
