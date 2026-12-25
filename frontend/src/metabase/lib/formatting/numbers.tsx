@@ -245,7 +245,7 @@ function _formatNumberCompact(
   value: number | bigint,
   options: FormatNumberOptions = {},
 ): string {
-  if (value === 0 || value === 0n) {
+  if (value === 0 || (typeof value === "bigint" && value === BigInt(0))) {
     // 0 => 0
     return "0";
   }

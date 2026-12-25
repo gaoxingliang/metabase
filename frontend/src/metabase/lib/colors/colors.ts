@@ -688,21 +688,22 @@ const getColorConfig = (settings: ColorSettings = {}) => ({
 
 export const colorConfig = getColorConfig(whitelabelColors);
 
+const getColorsForMode = (mode: "light" | "dark", settings?: ColorSettings) => {
+  const config = getColorConfig(settings);
+  return Object.keys(config).reduce<Record<string, string>>(
+    (colors, key) => {
+      colors[key] = config[key][mode];
+      return colors;
+    },
+    { ...settings },
+  );
+};
+
 export const getColors = (settings?: ColorSettings) =>
-  ({
-    ...Object.fromEntries(
-      Object.entries(getColorConfig(settings)).map(([k, v]) => [k, v.light]),
-    ),
-    ...settings,
-  }) as Record<keyof typeof colorConfig, string>;
+  getColorsForMode("light", settings) as Record<keyof typeof colorConfig, string>;
 
 export const getDarkColors = (settings?: ColorSettings) =>
-  ({
-    ...Object.fromEntries(
-      Object.entries(getColorConfig(settings)).map(([k, v]) => [k, v.dark]),
-    ),
-    ...settings,
-  }) as Record<keyof typeof colorConfig, string>;
+  getColorsForMode("dark", settings) as Record<keyof typeof colorConfig, string>;
 
 export const colors = getColors(whitelabelColors);
 

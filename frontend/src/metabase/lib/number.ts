@@ -15,7 +15,7 @@ export function parseNumber(value: string): NumberValue | null {
 
   // integers outside the JS number range
   if (INTEGER_REGEX.test(value)) {
-    return BigInt(value);
+    return typeof BigInt === "function" ? BigInt(value) : number;
   }
 
   return number;
